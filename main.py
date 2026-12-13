@@ -44,9 +44,11 @@ class Canvas:
     def __init__(self, width, height):
         self.w = width
         self.h = height
+        self.dy = 0
         self.px = bytearray(width * height * 3)
 
     def span(self, y, x0, x1, colour):
+        y += self.dy
         if y < 0 or y >= self.h:
             return
         x0 = max(0, int(round(x0)))
@@ -145,21 +147,29 @@ def cat_silhouette(cv, dx, dy, colour):
 
 
 def bent_flap(cv, points, crease_from, crease_to):
-    """One slat end bent out of shape at the edge of the hole."""
-    shadow = [(x + 7, y + 10) for x, y in points]
-    cv.polygon(shadow, (150, 158, 152))
+    """One slat end bent out of shape at the edge of the hole.
+
+    points run root-top, tip-top, tip-bottom, root-bottom: a strip the
+    height of a slat, rooted in its row and folded at the crease.
+    """
+    shadow = [(x + 6, y + 9) for x, y in points]
+    cv.polygon(shadow, (148, 156, 150))
     cv.polygon(points, SLAT)
+    # Shaded lower edge, like the underside of every intact slat.
+    cv.line(points[3][0], points[3][1] - 7, points[2][0], points[2][1] - 7,
+            13, SLAT_SHADE)
+    cv.line(points[0][0], points[0][1] + 4, points[1][0], points[1][1] + 4,
+            7, (255, 254, 250))
+    # The fold itself, near the root.
     cv.line(crease_from[0], crease_from[1], crease_to[0], crease_to[1],
             6, SLAT_EDGE)
-    cv.line(points[0][0], points[0][1], points[1][0], points[1][1],
-            5, SLAT_SHADE)
 
 
 def draw(cv):
-    # Wall, with a skirting board grounding the bottom of the frame.
+    # Wall.  Everything after it sits 52px lower so the window is
+    # centred in the frame instead of riding high with empty wall below.
     cv.vgradient(0, 0, W - 1, H - 1, WALL_TOP, WALL_BOT)
-    cv.rect(0, 938, W - 1, 952, (226, 222, 204))
-    cv.rect(0, 952, W - 1, H - 1, (124, 148, 130))
+    cv.dy = 52
 
     # Window frame and trim.
     cv.rect(96, 54, 928, 818, FRAME)
@@ -193,19 +203,19 @@ def draw(cv):
     cat_silhouette(cv, 11, 13, HOLE_SHADOW)
     cat_silhouette(cv, 0, 0, HOLE_SKY)
 
-    # Slat ends bent aside where the cat squeezed through.  Each flap is
-    # a pointed tongue still rooted in its own slat row, folded a
-    # different way, so the damage looks forced rather than cut out.
-    bent_flap(cv, [(226, 302), (298, 324), (340, 388), (292, 384),
-                   (226, 368)], (240, 310), (306, 352))
-    bent_flap(cv, [(212, 502), (292, 486), (326, 474), (300, 528),
-                   (214, 566)], (226, 556), (302, 500))
-    bent_flap(cv, [(244, 670), (310, 684), (336, 704), (298, 726),
-                   (242, 722)], (256, 678), (316, 702))
-    bent_flap(cv, [(552, 392), (486, 382), (446, 368), (478, 424),
-                   (550, 458)], (540, 448), (478, 398))
-    bent_flap(cv, [(556, 576), (492, 612), (452, 670), (500, 664),
-                   (554, 640)], (544, 588), (492, 640))
+    # Slat ends bent aside where the cat squeezed through: strips the
+    # height of a slat, still rooted in their rows, each folded a
+    # different way so the damage looks forced rather than cut out.
+    bent_flap(cv, [(224, 302), (332, 346), (326, 406), (224, 366)],
+              (256, 312), (250, 372))
+    bent_flap(cv, [(210, 500), (318, 460), (324, 520), (210, 564)],
+              (242, 492), (248, 556))
+    bent_flap(cv, [(240, 672), (326, 694), (322, 744), (240, 728)],
+              (268, 678), (264, 730))
+    bent_flap(cv, [(554, 394), (450, 360), (444, 420), (554, 458)],
+              (522, 388), (528, 452))
+    bent_flap(cv, [(556, 580), (458, 642), (464, 700), (556, 644)],
+              (524, 592), (530, 652))
 
     # Wooden sill the cat sits on.
     cv.rect(60, 852, 964, 884, (120, 140, 124))
