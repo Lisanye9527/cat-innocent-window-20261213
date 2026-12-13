@@ -140,7 +140,7 @@ def cat_silhouette(cv, dx, dy, colour):
     cv.polygon([(404 + dx, 252 + dy), (488 + dx, 162 + dy),
                 (510 + dx, 308 + dy)], colour)
     cv.ellipse(388 + dx, 334 + dy, 130, 114, colour)
-    cv.ellipse(388 + dx, 452 + dy, 112, 112, colour)
+    cv.ellipse(388 + dx, 452 + dy, 102, 112, colour)
     cv.ellipse(388 + dx, 566 + dy, 160, 172, colour)
 
 
@@ -156,8 +156,10 @@ def bent_flap(cv, points, crease_from, crease_to):
 
 
 def draw(cv):
-    # Wall.
+    # Wall, with a skirting board grounding the bottom of the frame.
     cv.vgradient(0, 0, W - 1, H - 1, WALL_TOP, WALL_BOT)
+    cv.rect(0, 938, W - 1, 952, (226, 222, 204))
+    cv.rect(0, 952, W - 1, H - 1, (124, 148, 130))
 
     # Window frame and trim.
     cv.rect(96, 54, 928, 818, FRAME)
@@ -190,22 +192,20 @@ def draw(cv):
     # The evidence: a cat-shaped hole punched through the slats.
     cat_silhouette(cv, 11, 13, HOLE_SHADOW)
     cat_silhouette(cv, 0, 0, HOLE_SKY)
-    cv.ellipse(338, 492, 58, 168, HOLE_SHEEN)
 
-    # Slat ends bent aside where the cat squeezed through, each side
-    # folded a different way so the damage looks forced, not cut.
-    bent_flap(cv, [(246, 296), (326, 340), (302, 388), (228, 350)],
-              (252, 322), (312, 356))
-    bent_flap(cv, [(224, 468), (312, 448), (326, 500), (236, 530)],
-              (238, 494), (316, 474))
-    bent_flap(cv, [(250, 622), (334, 650), (308, 696), (236, 666)],
-              (256, 646), (320, 668))
-    bent_flap(cv, [(528, 288), (448, 330), (472, 376), (544, 338)],
-              (522, 314), (462, 346))
-    bent_flap(cv, [(552, 460), (464, 486), (480, 538), (558, 516)],
-              (542, 490), (474, 510))
-    bent_flap(cv, [(524, 618), (444, 646), (470, 692), (538, 662)],
-              (518, 642), (458, 666))
+    # Slat ends bent aside where the cat squeezed through.  Each flap is
+    # a pointed tongue still rooted in its own slat row, folded a
+    # different way, so the damage looks forced rather than cut out.
+    bent_flap(cv, [(226, 302), (298, 324), (340, 388), (292, 384),
+                   (226, 368)], (240, 310), (306, 352))
+    bent_flap(cv, [(212, 502), (292, 486), (326, 474), (300, 528),
+                   (214, 566)], (226, 556), (302, 500))
+    bent_flap(cv, [(244, 670), (310, 684), (336, 704), (298, 726),
+                   (242, 722)], (256, 678), (316, 702))
+    bent_flap(cv, [(552, 392), (486, 382), (446, 368), (478, 424),
+                   (550, 458)], (540, 448), (478, 398))
+    bent_flap(cv, [(556, 576), (492, 612), (452, 670), (500, 664),
+                   (554, 640)], (544, 588), (492, 640))
 
     # Wooden sill the cat sits on.
     cv.rect(60, 852, 964, 884, (120, 140, 124))
